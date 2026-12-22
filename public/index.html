@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>UIT Mini Backend — Đăng ký &amp; Đăng nhập</title>
+  <style>
+    :root {
+      --bg: #0b1120;
+      --card: #111827;
+      --border: #1e293b;
+      --accent: #38bdf8;
+      --accent-dark: #0284c7;
+      --success: #22c55e;
+      --danger: #f43f5e;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+      background: radial-gradient(circle at top, #172554 0%, var(--bg) 55%);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px 16px;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 500px;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 4px 12px;
+      border-radius: 999px;
+      background: rgba(56, 189, 248, 0.14);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      color: var(--accent);
+      font-size: 12px;
+      font-weight: 600;
+      margin-bottom: 12px;
+    }
+
+    .header {
+      text-align: center;
+      margin-bottom: 20px;
+    }
+
+    .header h1 {
+      font-size: 26px;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+
+    .header p {
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .card {
+      background: rgba(17, 24, 39, 0.92);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 24px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+    }
+
+    .tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      background: #0f172a;
+      padding: 5px;
+      border-radius: 12px;
+      margin-bottom: 20px;
+    }
+
+    .tab-btn {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      padding: 10px;
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: 14px;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    .tab-btn.active {
+      background: var(--accent-dark);
+      color: #fff;
+    }
+
+    .field {
+      margin-bottom: 14px;
+    }
+
+    label {
+      display: block;
+      font-size: 13px;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    input {
+      width: 100%;
+      padding: 11px 13px;
+      border-radius: 10px;
+      border: 1px solid #334155;
+      background: #0f172a;
+      color: var(--text);
+      font-size: 14px;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    input:focus {
+      border-color: var(--accent);
+    }
+
+    .submit-btn {
+      width: 100%;
+      padding: 12px;
+      border: none;
+      border-radius: 10px;
+      background: linear-gradient(135deg, var(--accent), var(--accent-dark));
+      color: #fff;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      margin-top: 4px;
+      transition: transform 0.1s, opacity 0.2s;
+    }
+
+    .submit-btn:hover { opacity: 0.95; }
+    .submit-btn:active { transform: scale(0.99); }
+
+    .alert {
+      margin-top: 14px;
+      padding: 11px 13px;
+      border-radius: 10px;
+      font-size: 13.5px;
+      line-height: 1.5;
+      display: none;
+    }
+
+    .alert.ok {
+      display: block;
+      background: rgba(34, 197, 94, 0.12);
+      border: 1px solid rgba(34, 197, 94, 0.4);
+      color: #86efac;
+    }
+
+    .alert.err {
+      display: block;
+      background: rgba(244, 63, 94, 0.12);
+      border: 1px solid rgba(244, 63, 94, 0.4);
+      color: #fda4af;
+    }
+
+    .welcome-box {
+      display: none;
+      text-align: center;
+      padding: 16px 8px;
+    }
+
+    .welcome-box.show {
+      display: block;
+    }
+
+    .trophy {
+      font-size: 48px;
+      margin-bottom: 10px;
+    }
+
+    .welcome-msg {
+      font-size: 20px;
+      font-weight: 800;
+      color: #4ade80;
+      line-height: 1.4;
+      margin-bottom: 12px;
+      text-transform: capitalize;
+    }
+
+    .flow-note {
+      text-align: left;
+      background: #0f172a;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      font-size: 13px;
+      color: var(--muted);
+      line-height: 1.6;
+      margin: 14px 0;
+    }
+
+    .flow-note strong { color: var(--text); }
+
+    .logout-btn {
+      padding: 9px 18px;
+      border-radius: 8px;
+      border: 1px solid #334155;
+      background: transparent;
+      color: var(--text);
+      cursor: pointer;
+      font-size: 13px;
+    }
+
+    .logout-btn:hover { background: #1e293b; }
+
+    .db-panel {
+      margin-top: 18px;
+      background: rgba(15, 23, 42, 0.85);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+    }
+
+    .db-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+
+    .db-header h3 {
+      font-size: 14px;
+      color: var(--accent);
+    }
+
+    .refresh-btn {
+      font-size: 12px;
+      padding: 4px 10px;
+      border-radius: 6px;
+      border: 1px solid #334155;
+      background: #1e293b;
+      color: var(--text);
+      cursor: pointer;
+    }
+
+    .db-path {
+      font-size: 11px;
+      color: var(--muted);
+      word-break: break-all;
+      margin-bottom: 10px;
+    }
+
+    pre {
+      background: #020617;
+      border: 1px solid #1e293b;
+      border-radius: 8px;
+      padding: 10px;
+      font-size: 11.5px;
+      color: #a5f3fc;
+      overflow-x: auto;
+      max-height: 190px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <div class="badge">UIT · Mini Backend Demo</div>
+      <h1>Thử nghiệm Đăng ký &amp; Đăng nhập</h1>
+      <p>Frontend (HTML/CSS/JS) → Backend (PowerShell API) → Database (<code>users.json</code>)</p>
+    </div>
+
+    <div class="card">
+      <div id="authView">
+        <div class="tabs">
+          <button type="button" class="tab-btn active" id="tabRegister" onclick="switchTab('register')">Đăng ký</button>
+          <button type="button" class="tab-btn" id="tabLogin" onclick="switchTab('login')">Đăng nhập</button>
+        </div>
+
+        <form id="authForm" onsubmit="handleSubmit(event)">
+          <div class="field">
+            <label for="username">Tên tài khoản (ví dụ: khang_uit)</label>
+            <input id="username" type="text" placeholder="Nhập ít nhất 3 ký tự..." required autocomplete="username" />
+          </div>
+          <div class="field">
+            <label for="password">Mật khẩu</label>
+            <input id="password" type="password" placeholder="Nhập ít nhất 4 ký tự..." required autocomplete="current-password" />
+          </div>
+          <button class="submit-btn" id="submitBtn" type="submit">Tạo tài khoản</button>
+        </form>
+
+        <div id="alertBox" class="alert"></div>
+      </div>
+
+      <div id="welcomeView" class="welcome-box">
+        <div class="trophy">🎉</div>
+        <div class="welcome-msg" id="welcomeText"></div>
+        <p style="font-size: 13px; color: var(--muted);">
+          Xin chào <strong id="loggedUser" style="color: #fff;"></strong>!
+        </p>
+        <div class="flow-note">
+          <strong>Vừa xảy ra chuyện gì phía sau?</strong><br />
+          1. Trình duyệt gửi tài khoản + mật khẩu tới Backend (<code>/api/login</code>).<br />
+          2. Backend lấy chuỗi <em>salt</em> trong <code>users.json</code>, băm mật khẩu bạn gõ rồi so sánh.<br />
+          3. Khớp nhau → Backend trả về lời chúc mừng này!
+        </div>
+        <button class="logout-btn" onclick="logout()">Đăng xuất</button>
+      </div>
+    </div>
+
+    <div class="db-panel">
+      <div class="db-header">
+        <h3>🗄️ Database đang lưu gì? (users.json)</h3>
+        <button class="refresh-btn" onclick="loadUsers()">Làm mới</button>
+      </div>
+      <div class="db-path" id="dbPath">Đang tải...</div>
+      <pre id="dbContent">[]</pre>
+    </div>
+  </div>
+
+  <script>
+    let mode = 'register';
+
+    function switchTab(nextMode) {
+      mode = nextMode;
+      document.getElementById('tabRegister').classList.toggle('active', mode === 'register');
+      document.getElementById('tabLogin').classList.toggle('active', mode === 'login');
+      document.getElementById('submitBtn').textContent = mode === 'register' ? 'Tạo tài khoản' : 'Đăng nhập';
+      hideAlert();
+    }
+
+    function showAlert(msg, isOk) {
+      const box = document.getElementById('alertBox');
+      box.textContent = msg;
+      box.className = 'alert ' + (isOk ? 'ok' : 'err');
+    }
+
+    function hideAlert() {
+      const box = document.getElementById('alertBox');
+      box.className = 'alert';
+      box.textContent = '';
+    }
+
+    async function handleSubmit(e) {
+      e.preventDefault();
+      hideAlert();
+
+      const username = document.getElementById('username').value.trim();
+      const password = document.getElementById('password').value;
+      const endpoint = mode === 'register' ? '/api/register' : '/api/login';
+
+      try {
+        const res = await fetch(endpoint, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ username, password })
+        });
+        const data = await res.json();
+
+        if (!res.ok || !data.ok) {
+          showAlert(data.message || 'Có lỗi xảy ra!', false);
+          return;
+        }
+
+        if (mode === 'register') {
+          showAlert(data.message, true);
+          loadUsers();
+          setTimeout(() => switchTab('login'), 1000);
+        } else {
+          document.getElementById('authView').style.display = 'none';
+          document.getElementById('welcomeView').classList.add('show');
+          document.getElementById('welcomeText').textContent = data.message;
+          document.getElementById('loggedUser').textContent = data.user.username;
+          loadUsers();
+        }
+      } catch (err) {
+        showAlert('Không kết nối được Backend! Hãy chắc chắn server.ps1 đang chạy.', false);
+      }
+    }
+
+    function logout() {
+      document.getElementById('welcomeView').classList.remove('show');
+      document.getElementById('authView').style.display = 'block';
+      document.getElementById('password').value = '';
+      hideAlert();
+    }
+
+    async function loadUsers() {
+      try {
+        const res = await fetch('/api/users');
+        const data = await res.json();
+        document.getElementById('dbPath').textContent = 'Vị trí file trên máy bạn: ' + data.dbPath;
+        document.getElementById('dbContent').textContent = JSON.stringify(data.users, null, 2);
+      } catch (err) {
+        document.getElementById('dbPath').textContent = 'Chưa đọc được database.';
+      }
+    }
+
+    loadUsers();
+  </script>
+</body>
+</html>
